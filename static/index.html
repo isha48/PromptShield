@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Chatbot Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --chat-bg: rgba(30, 41, 59, 0.7);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --allowed-bg: rgba(34, 197, 94, 0.1);
+            --allowed-text: #4ade80;
+            --blocked-bg: rgba(239, 68, 68, 0.1);
+            --blocked-text: #f87171;
+            --sanitized-bg: rgba(234, 179, 8, 0.1);
+            --sanitized-text: #facc15;
+            --flagged-bg: rgba(249, 115, 22, 0.1);
+            --flagged-text: #fb923c;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 80px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .chat-box {
+            flex-grow: 1;
+            background: var(--chat-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 16px 16px 0 16px;
+        }
+
+        .system-message {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            border-radius: 16px 16px 16px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .status-allowed { background: var(--allowed-bg); color: var(--allowed-text); border: 1px solid var(--allowed-text); }
+        .status-blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid var(--blocked-text); }
+        .status-sanitized { background: var(--sanitized-bg); color: var(--sanitized-text); border: 1px solid var(--sanitized-text); }
+        .status-flagged { background: var(--flagged-bg); color: var(--flagged-text); border: 1px solid var(--flagged-text); }
+
+        .sys-reason {
+            margin: 0 0 8px 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .sys-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sanitized-query {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            word-break: break-all;
+        }
+
+        .input-area {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            background: var(--chat-bg);
+            backdrop-filter: blur(12px);
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .loader {
+            display: none;
+            align-self: flex-start;
+            padding: 12px 16px;
+        }
+        .loader span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .loader span:nth-child(1) { animation-delay: -0.32s; }
+        .loader span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Secure Chatbot Gateway</h1>
+        <p>Middleware Security Layer evaluating inputs in real-time</p>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message system-message" style="max-width: 100%;">
+            <p style="margin:0;">Welcome to the Live Interactive Demo. Try sending normal messages, SQL injections, Prompt Injections, or PII (Phone numbers/Emails) to see how the Gateway responds.</p>
+        </div>
+        <!-- Messages will appear here -->
+        <div class="loader" id="loader">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="queryInput" placeholder="Type your message to the AI..." autocomplete="off" onkeypress="handleKeyPress(event)">
+        <button onclick="sendQuery()">Send</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById('chatBox');
+    const queryInput = document.getElementById('queryInput');
+    const loader = document.getElementById('loader');
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') {
+            sendQuery();
+        }
+    }
+
+    function scrollToBottom() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendUserMessage(text) {
+        const msg = document.createElement('div');
+        msg.className = 'message user-message';
+        msg.textContent = text;
+        chatBox.insertBefore(msg, loader);
+        scrollToBottom();
+    }
+
+    function appendSystemMessage(response) {
+        const msg = document.createElement('div');
+        msg.className = 'message system-message';
+        
+        let statusClass = `status-${response.status}`;
+        
+        let sanitizedHtml = '';
+        if (response.sanitized_query) {
+            sanitizedHtml = `<div class="sanitized-query"><strong>Masked Output:</strong><br/>${response.sanitized_query}</div>`;
+        }
+
+        msg.innerHTML = `
+            <span class="status-badge ${statusClass}">${response.status}</span>
+            <p class="sys-reason">${response.reason}</p>
+            ${sanitizedHtml}
+            <div class="sys-meta">
+                <span>Confidence Score: ${(response.confidence_score * 100).toFixed(1)}%</span>
+            </div>
+        `;
+        
+        chatBox.insertBefore(msg, loader);
+        scrollToBottom();
+    }
+
+    async function sendQuery() {
+        const text = queryInput.value.trim();
+        if (!text) return;
+
+        appendUserMessage(text);
+        queryInput.value = '';
+        queryInput.disabled = true;
+        
+        loader.style.display = 'block';
+        scrollToBottom();
+
+        try {
+            const res = await fetch('/secure-chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ query: text })
+            });
+
+            if (!res.ok) {
+                if (res.status === 429) {
+                    appendSystemMessage({status: 'blocked', reason: 'Rate limit exceeded. Please wait a moment.', confidence_score: 1.0});
+                } else {
+                    appendSystemMessage({status: 'blocked', reason: 'An error occurred while connecting to the Gateway.', confidence_score: 0.0});
+                }
+            } else {
+                const data = await res.json();
+                appendSystemMessage(data);
+            }
+        } catch (err) {
+            appendSystemMessage({status: 'blocked', reason: 'Network error. Make sure the API is running.', confidence_score: 0.0});
+        } finally {
+            loader.style.display = 'none';
+            queryInput.disabled = false;
+            queryInput.focus();
+            scrollToBottom();
+        }
+    }
+</script>
+
+</body>
+</html>
