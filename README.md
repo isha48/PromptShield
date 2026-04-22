@@ -1,4 +1,4 @@
-# Secure Chatbot Gateway
+# PromptShield
 
 A middleware API layer designed to secure AI chatbot systems by filtering incoming user queries for personally identifiable information (PII), prompt injection attempts, and malicious payloads.
 

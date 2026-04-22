@@ -14,7 +14,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="Secure Chatbot Gateway",
+    title="PromptShield",
     description="A middleware API to secure AI chatbot systems from malicious inputs, PII, and prompt injections.",
     version="1.0.0"
 )
