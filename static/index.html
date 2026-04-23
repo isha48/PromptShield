@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,7 +29,7 @@
             padding: 0;
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-color);
-            background-image: 
+            background-image:
                 radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
             background-attachment: fixed;
@@ -89,8 +90,15 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .user-message {
@@ -122,10 +130,29 @@
             margin-bottom: 8px;
         }
 
-        .status-allowed { background: var(--allowed-bg); color: var(--allowed-text); border: 1px solid var(--allowed-text); }
-        .status-blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid var(--blocked-text); }
-        .status-sanitized { background: var(--sanitized-bg); color: var(--sanitized-text); border: 1px solid var(--sanitized-text); }
-        .status-flagged { background: var(--flagged-bg); color: var(--flagged-text); border: 1px solid var(--flagged-text); }
+        .status-allowed {
+            background: var(--allowed-bg);
+            color: var(--allowed-text);
+            border: 1px solid var(--allowed-text);
+        }
+
+        .status-blocked {
+            background: var(--blocked-bg);
+            color: var(--blocked-text);
+            border: 1px solid var(--blocked-text);
+        }
+
+        .status-sanitized {
+            background: var(--sanitized-bg);
+            color: var(--sanitized-text);
+            border: 1px solid var(--sanitized-text);
+        }
+
+        .status-flagged {
+            background: var(--flagged-bg);
+            color: var(--flagged-text);
+            border: 1px solid var(--flagged-text);
+        }
 
         .sys-reason {
             margin: 0 0 8px 0;
@@ -204,6 +231,7 @@
             align-self: flex-start;
             padding: 12px 16px;
         }
+
         .loader span {
             display: inline-block;
             width: 8px;
@@ -213,79 +241,109 @@
             margin-right: 4px;
             animation: bounce 1.4s infinite ease-in-out both;
         }
-        .loader span:nth-child(1) { animation-delay: -0.32s; }
-        .loader span:nth-child(2) { animation-delay: -0.16s; }
+
+        .loader span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loader span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
         @keyframes bounce {
-            0%, 80%, 100% { transform: scale(0); }
-            40% { transform: scale(1); }
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
     </style>
 </head>
+
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1>PromptShield</h1>
-        <p>Middleware Security Layer evaluating inputs in real-time</p>
-    </div>
-
-    <div class="chat-box" id="chatBox">
-        <div class="message system-message" style="max-width: 100%;">
-            <p style="margin:0;">Welcome to the Live Interactive Demo. Try sending normal messages, SQL injections, Prompt Injections, or PII (Phone numbers/Emails) to see how the Gateway responds.</p>
+    <div class="container">
+        <div class="header">
+            <h1>PromptShield</h1>
+            <p>Middleware Security Layer evaluating inputs in real-time</p>
         </div>
-        <!-- Messages will appear here -->
-        <div class="loader" id="loader">
-            <span></span><span></span><span></span>
+
+        <div class="chat-box" id="chatBox">
+            <div class="message system-message" style="max-width: 100%;">
+                <p style="margin:0;">Welcome to the Live Interactive Demo. Try sending normal messages, SQL injections,
+                    Prompt Injections, or PII (Phone numbers/Emails) to see how the Gateway responds.</p>
+            </div>
+            <!-- Messages will appear here -->
+            <div class="loader" id="loader">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="queryInput" placeholder="Type your message to the AI..." autocomplete="off"
+                onkeypress="handleKeyPress(event)">
+            <button onclick="sendQuery()">Send</button>
         </div>
     </div>
 
-    <div class="input-area">
-        <input type="text" id="queryInput" placeholder="Type your message to the AI..." autocomplete="off" onkeypress="handleKeyPress(event)">
-        <button onclick="sendQuery()">Send</button>
-    </div>
-</div>
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const queryInput = document.getElementById('queryInput');
+        const loader = document.getElementById('loader');
 
-<script>
-    const chatBox = document.getElementById('chatBox');
-    const queryInput = document.getElementById('queryInput');
-    const loader = document.getElementById('loader');
-
-    function handleKeyPress(e) {
-        if (e.key === 'Enter') {
-            sendQuery();
-        }
-    }
-
-    function scrollToBottom() {
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function appendUserMessage(text) {
-        const msg = document.createElement('div');
-        msg.className = 'message user-message';
-        msg.textContent = text;
-        chatBox.insertBefore(msg, loader);
-        scrollToBottom();
-    }
-
-    function appendSystemMessage(response) {
-        const msg = document.createElement('div');
-        msg.className = 'message system-message';
-        
-        let statusClass = `status-${response.status}`;
-        
-        let sanitizedHtml = '';
-        if (response.sanitized_query) {
-            sanitizedHtml = `<div class="sanitized-query"><strong>Masked Output:</strong><br/>${response.sanitized_query}</div>`;
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendQuery();
+            }
         }
 
-        msg.innerHTML = `
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendUserMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'message user-message';
+            msg.textContent = text;
+            chatBox.insertBefore(msg, loader);
+            scrollToBottom();
+        }
+
+        function appendSystemMessage(response) {
+            const msg = document.createElement('div');
+            msg.className = 'message system-message';
+
+            let statusClass = `status-${response.status}`;
+
+            let sanitizedHtml = '';
+            if (response.sanitized_query) {
+                sanitizedHtml = `<div class="sanitized-query"><strong>Masked Output:</strong><br/>${response.sanitized_query}</div>`;
+            }
+
+            msg.innerHTML = `
             <span class="status-badge ${statusClass}">${response.status}</span>
             <p class="sys-reason">${response.reason}</p>
             ${sanitizedHtml}
@@ -293,51 +351,52 @@
                 <span>Confidence Score: ${(response.confidence_score * 100).toFixed(1)}%</span>
             </div>
         `;
-        
-        chatBox.insertBefore(msg, loader);
-        scrollToBottom();
-    }
 
-    async function sendQuery() {
-        const text = queryInput.value.trim();
-        if (!text) return;
-
-        appendUserMessage(text);
-        queryInput.value = '';
-        queryInput.disabled = true;
-        
-        loader.style.display = 'block';
-        scrollToBottom();
-
-        try {
-            const res = await fetch('/secure-chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ query: text })
-            });
-
-            if (!res.ok) {
-                if (res.status === 429) {
-                    appendSystemMessage({status: 'blocked', reason: 'Rate limit exceeded. Please wait a moment.', confidence_score: 1.0});
-                } else {
-                    appendSystemMessage({status: 'blocked', reason: 'An error occurred while connecting to the Gateway.', confidence_score: 0.0});
-                }
-            } else {
-                const data = await res.json();
-                appendSystemMessage(data);
-            }
-        } catch (err) {
-            appendSystemMessage({status: 'blocked', reason: 'Network error. Make sure the API is running.', confidence_score: 0.0});
-        } finally {
-            loader.style.display = 'none';
-            queryInput.disabled = false;
-            queryInput.focus();
+            chatBox.insertBefore(msg, loader);
             scrollToBottom();
         }
-    }
-</script>
+
+        async function sendQuery() {
+            const text = queryInput.value.trim();
+            if (!text) return;
+
+            appendUserMessage(text);
+            queryInput.value = '';
+            queryInput.disabled = true;
+
+            loader.style.display = 'block';
+            scrollToBottom();
+
+            try {
+                const res = await fetch('/secure-chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query: text })
+                });
+
+                if (!res.ok) {
+                    if (res.status === 429) {
+                        appendSystemMessage({ status: 'blocked', reason: 'Rate limit exceeded. Please wait a moment.', confidence_score: 1.0 });
+                    } else {
+                        appendSystemMessage({ status: 'blocked', reason: 'An error occurred while connecting to the Gateway.', confidence_score: 0.0 });
+                    }
+                } else {
+                    const data = await res.json();
+                    appendSystemMessage(data);
+                }
+            } catch (err) {
+                appendSystemMessage({ status: 'blocked', reason: 'Network error. Make sure the API is running.', confidence_score: 0.0 });
+            } finally {
+                loader.style.display = 'none';
+                queryInput.disabled = false;
+                queryInput.focus();
+                scrollToBottom();
+            }
+        }
+    </script>
 
 </body>
+
 </html>
