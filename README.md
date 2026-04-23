@@ -2,6 +2,9 @@
 
 A middleware API layer designed to secure AI chatbot systems by filtering incoming user queries for personally identifiable information (PII), prompt injection attempts, and malicious payloads.
 
+## Demo video 
+https://drive.google.com/file/d/1EVrKjvrkH2tQsWBRmBCupmIFWUl5Fcwx/view?usp=sharing
+
 ## System Design and Architecture
 
 This project is built using **Python** and **FastAPI** to provide a highly performant, asynchronous API. The system uses a **hybrid approach**, combining deterministic rule-based engines with contextual machine learning.
